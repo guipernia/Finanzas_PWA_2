@@ -4,4 +4,4 @@
 window.FINANZAS_CONFIG = {
   scriptUrl: 'https://script.google.com/macros/s/AKfycbzbHCmyqwbjB3j-TVyPtWDzWGZ8CrztmJevtYcW_7EvUNNawWXY5ojRVjH1-cRr36wl/exec',
   clientId: '387412171031-uo0mjthjtasmm4ka6s9hk13v7l2obrm7.apps.googleusercontent.com'
-};
+}
