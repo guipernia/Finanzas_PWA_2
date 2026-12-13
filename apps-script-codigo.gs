@@ -11,7 +11,7 @@ function doPost(e) {
   var lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try { return salida_(manejar_(b)); }
-  catch (err) { return salida_({ ok: false, error: 'interno' }); }
+  catch (err) { return salida_({ ok: false, error: 'interno', detalle: String(err) }); }
   finally { lock.releaseLock(); }
 }
 function manejar_(b) {
