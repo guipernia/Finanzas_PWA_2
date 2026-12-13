@@ -4,7 +4,7 @@ var EMAIL = '';          // opcional: tu email de Google. Vacio = la cuenta duen
 var ARCHIVO = 'mis_finanzas_datos.json';
 var DIAS_MAX = 30;
 
-function doGet() { return salida_({ ok: true, app: 'mis-finanzas' }); }
+function doGet() { return salida_({ ok: true, app: 'mis-finanzas', v: 3 }); }
 function doPost(e) {
   var b = {};
   try { b = JSON.parse(e.postData.contents); } catch (err) {}
@@ -66,4 +66,12 @@ function archivo_() {
 }
 function salida_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function autorizar() {
+  var r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=x', { muteHttpExceptions: true });
+  Logger.log('fetch OK: ' + r.getResponseCode());
+  DriveApp.getRootFolder();
+  PropertiesService.getScriptProperties();
+  LockService.getScriptLock();
+  Logger.log('Email: ' + Session.getEffectiveUser().getEmail());
 }
