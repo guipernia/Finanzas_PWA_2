@@ -730,7 +730,7 @@ const CFGX=window.FINANZAS_CONFIG||{};
 const SCRIPT_URL=String(CFGX.scriptUrl||'').trim(),CLIENT_ID=String(CFGX.clientId||'').trim();
 const CLOUD=/^https:\/\/script\.google\.com\/.+\/exec$/.test(SCRIPT_URL)&&/\.apps\.googleusercontent\.com$/.test(CLIENT_ID);
 const SK_AUTH='finanzas_auth',SK_META='finanzas_sync_meta',SK_BIO='finanzas_bio';
-const LOCK_AFTER_MS=5*60*1000;
+const LOCK_AFTER_MS=20*1000;
 try{localStorage.removeItem('finanzas_sync_cfg')}catch(e){}
 const rj=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 let meta=rj(SK_META)||{base:0,dirty:false};
