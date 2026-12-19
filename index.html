@@ -544,6 +544,7 @@ function openItemForm(tabId,id){
   <div class="field"><label>Modalidad de pago</label><select name="modo">${MODOS.map(m=>`<option ${v.modo===m?'selected':''}>${m}</option>`).join('')}</select></div>
   <div id="vencOpts" style="display:${isF?'block':'none'}"><label class="check"><input type="checkbox" name="pagado" ${v.pagado?'checked':''}>Ya está pagado</label></div>
   <div class="field"><label>Nota (opcional)</label><input type="text" name="nota" value="${esc(v.nota)}"></div>
+  ${it&&it.cuotaId?`<div class="field"><label>Fecha de la compra</label><input type="date" name="compra" value="${esc(it.compra||'')}"></div>`:''}
   ${it?'':cuotasHTML()}
   <div class="err" id="frmErr"></div><div class="btns"><button type="button" class="btn" id="frmCancel">Cancelar</button><button class="btn primary">Guardar</button></div></form>`;
  $('#overlay').classList.add('open');
@@ -562,6 +563,7 @@ function openItemForm(tabId,id){
   if(!it&&!venc){const nc=leerCuotas(fd);
    if(nc&&nc.err)return $('#frmErr').textContent=nc.err;
    if(nc){const {id:_i,...b0}=base;S.gastos.push(...crearCuotas(b0,fecha,nc.ini,monto,nc.n));save();closeForm();render();return toast(`${nc.n} cuotas cargadas ✔`)}}
+  if(it&&it.cuotaId)Object.assign(base,{cuotaId:it.cuotaId,cuota:it.cuota,cuotas:it.cuotas,total:it.total,compra:(fd.get('compra')||'').toString()});
   if(it){S.gastos=S.gastos.filter(x=>x.id!==it.id);S.fijos=S.fijos.filter(x=>x.id!==it.id)}
   let rec;
   if(venc){rec={...base,venc:fecha,pagado:fd.has('pagado'),recurrente:true,next:(it&&isF&&it.pagado&&fd.has('pagado'))?it.next:false};S.fijos.push(rec);ensureNext(rec)}
@@ -666,7 +668,7 @@ function openForm(kind,id){
   if(t==='select')return `<div class="field"><label>${l}</label><select name="${k}">${MODOS.map(m=>`<option ${v[k]===m?'selected':''}>${m}</option>`).join('')}</select></div>`;
   const extra=t==='number'?'step="0.01" min="0" inputmode="decimal"':list?`list="${list}" autocomplete="off"`:'';
   return `<div class="field"><label>${l}</label><input type="${t}" name="${k}" value="${esc(v[k]==null?'':v[k])}" ${extra}></div>`}).join('');
- $('#modal').innerHTML=`<form id="frm" novalidate><h3>${item?'Editar':'Nuevo'} ${def.t.toLowerCase()}</h3>${fields}${kind==='gasto'&&!item?cuotasHTML():''}<div class="err" id="frmErr"></div>
+ $('#modal').innerHTML=`<form id="frm" novalidate><h3>${item?'Editar':'Nuevo'} ${def.t.toLowerCase()}</h3>${fields}${item&&item.cuotaId?`<div class="field"><label>Fecha de la compra</label><input type="date" name="compra" value="${esc(item.compra||'')}"></div>`:''}${kind==='gasto'&&!item?cuotasHTML():''}<div class="err" id="frmErr"></div>
   <div class="btns"><button type="button" class="btn" id="frmCancel">Cancelar</button><button class="btn primary">Guardar</button></div></form>`;
  $('#overlay').classList.add('open');
  setTimeout(()=>{const i=$('#frm input[type=text],#frm input[type=date]');i&&i.focus()},30);
@@ -682,6 +684,7 @@ function openForm(kind,id){
   if(!o.categoria)return $('#frmErr').textContent='Completá la categoría.';
   if(!(monto>0))return $('#frmErr').textContent='Ingresá un monto mayor a 0.';
   o.monto=monto;
+  if(item&&item.cuotaId)o.compra=(fd.get('compra')||'').toString();
   if(kind==='gasto'&&!item){const nc=leerCuotas(fd);
    if(nc&&nc.err)return $('#frmErr').textContent=nc.err;
    if(nc){S.gastos.push(...crearCuotas(o,o.fecha,nc.ini,monto,nc.n));save();closeForm();render();return toast(`${nc.n} cuotas cargadas ✔`)}}
