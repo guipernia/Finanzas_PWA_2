@@ -70,7 +70,7 @@ nav.tabs{display:flex;gap:4px;order:3;width:100%;overflow-x:auto}
 .sy-box small{display:block;color:var(--muted)}
 body.locked header.top,body.locked main{visibility:hidden}
 .gate{position:fixed;inset:0;z-index:100;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px}
-.gate[hidden]{display:none}
+.gate[hidden],.gate-card [hidden]{display:none!important}
 .gate-card{background:var(--card);border:1px solid var(--border);border-radius:20px;box-shadow:var(--shadow);padding:28px 24px;width:100%;max-width:380px;text-align:center;display:grid;gap:14px;justify-items:center}
 .gate-card h2{margin:0}
 .gate-card p{margin:0;color:var(--muted);font-size:14px}
@@ -1014,10 +1014,10 @@ function openGate(kind,msg){
  document.body.classList.add('locked');closeForm();
  const g=$('#gate');g.hidden=false;
  if(kind==='lock'){
-  g.innerHTML=`<div class="gate-card"><div class="gate-logo">🔒</div><h2>Mis Finanzas</h2><p>La app está bloqueada.</p>
+  g.innerHTML=`<div class="gate-card"><div class="gate-logo">🔒</div><h2>Mis Finanzas</h2><p>La app está bloqueada. Desbloqueala con tu huella, rostro o el bloqueo de pantalla del celular.</p>
    <button class="btn primary big" id="gUnlock">👆 Desbloquear con huella o rostro</button>
    <div class="err" id="gErr">${esc(msg||'')}</div>
-   <button class="btn" id="gOther">Saltar · entrar con mi cuenta de Google</button></div>`;
+   <button class="btn sm" id="gOther" hidden>Entrar con mi cuenta de Google</button></div>`;
   $('#gUnlock').onclick=tryUnlock;
   $('#gOther').onclick=()=>{clearAuthStore();auth=null;setSync('off');openGate('login')};
   setTimeout(tryUnlock,300);
@@ -1057,7 +1057,12 @@ async function tryUnlock(){
  try{
   if(await bioUnlock())startApp(false);
   else gateErr('No se pudo verificar tu identidad. Tocá el botón para reintentar.');
- }catch(e){gateErr(e&&e.name==='NotAllowedError'?'Desbloqueo cancelado. Tocá el botón para reintentar.':'No se pudo usar la huella o el rostro en este dispositivo.')}
+ }catch(e){
+  if(e&&e.name==='NotAllowedError')gateErr('Desbloqueo cancelado. Tocá el botón para reintentar.');
+  else{ // la huella/credencial ya no sirve en este dispositivo: única salida alternativa
+   gateErr('No se pudo usar la huella ni el bloqueo del celular. Podés entrar con tu cuenta de Google.');
+   const o=$('#gOther');if(o)o.hidden=false}
+ }
  finally{unlocking=false}
 }
 function startApp(fresh){
